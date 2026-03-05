@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Register{% endblock %}
+
+{% block content %}
+<div class="login-container">
+    <div class="card login-card">
+        <div class="login-header">
+            <div class="brand-icon login-logo" style="background: var(--accent-blue);">
+                <i class="ph ph-user-plus"></i>
+            </div>
+            <h2>Account Setup</h2>
+            <p class="subtitle">Complete your registration</p>
+        </div>
+
+        <form method="post">
+            <div class="form-group">
+                <label for="email">Official Email</label>
+                <input type="email" id="email" value="{{ email }}" readonly
+                    style="background: rgba(255,255,255,0.02); color: var(--text-secondary); cursor: not-allowed;">
+            </div>
+
+            <div class="form-group">
+                <label for="role">Assigned Role</label>
+                <input type="text" id="role" value="{{ role }}" readonly
+                    style="background: rgba(255,255,255,0.02); color: var(--text-secondary); cursor: not-allowed; text-transform: capitalize;">
+            </div>
+
+            <div class="form-group">
+                <label for="username">Access ID (Username)</label>
+                <input type="text" id="username" name="username" placeholder="Choose a unique ID" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Secure Passphrase</label>
+                <input type="password" id="password" name="password" placeholder="Create robust password" required>
+            </div>
+
+            <button type="submit" style="width: 100%; margin-top: 1rem; background: var(--accent-blue);">Complete
+                Registration</button>
+        </form>
+
+        <div style="text-align: center; margin-top: 1.5rem;">
+            <p class="text-xs" style="color: var(--text-secondary);">
+                Authorized Personnel Only. Access is monitored.<br>
+                System ID: EV-2024-SEC
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

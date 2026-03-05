@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Evidence Vault{% endblock %} - Cybersecurity Ledger</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Icons (Phosphor Icons for clean look) -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        {% if session.get('username') and request.endpoint not in ['login', 'otp_verify', 'register'] %}
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">
+                    <i class="ph ph-shield-check"></i>
+                </div>
+                <span>EvidenceVault</span>
+            </div>
+
+            <ul class="nav-links">
+                {% if session.get('role') == 'Investigator' %}
+                <li class="nav-item">
+                    <a href="{{ url_for('investigator_dashboard') }}"
+                        class="nav-link {% if request.endpoint == 'investigator_dashboard' %}active{% endif %}">
+                        <i class="ph ph-squares-four"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ url_for('investigator_upload') }}"
+                        class="nav-link {% if request.endpoint == 'investigator_upload' %}active{% endif %}">
+                        <i class="ph ph-upload-simple"></i>
+                        <span>Upload Evidence</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ url_for('investigator_evidence') }}"
+                        class="nav-link {% if request.endpoint == 'investigator_evidence' %}active{% endif %}">
+                        <i class="ph ph-files"></i>
+                        <span>My Evidence</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ url_for('investigator_my_requests') }}"
+                        class="nav-link {% if request.endpoint == 'investigator_my_requests' %}active{% endif %}">
+                        <i class="ph ph-clock-countdown"></i>
+                        <span>My Requests</span>
+                    </a>
+                </li>
+                {% endif %}
+
+                {% if session.get('role') == 'Supervisor' %}
+                <li class="nav-item">
+                    <a href="{{ url_for('supervisor_dashboard') }}"
+                        class="nav-link {% if request.endpoint == 'supervisor_dashboard' %}active{% endif %}">
+                        <i class="ph ph-shield-check"></i>
+                        <span>Verify Evidence</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ url_for('supervisor_mod_requests') }}"
+                        class="nav-link {% if request.endpoint == 'supervisor_mod_requests' %}active{% endif %}">
+                        <i class="ph ph-pencil-simple"></i>
+                        <span>Mod Requests</span>
+                    </a>
+                </li>
+                {% endif %}
+
+                {% if session.get('role') == 'Court' %}
+                <li class="nav-item">
+                    <a href="{{ url_for('court_dashboard') }}"
+                        class="nav-link {% if request.endpoint == 'court_dashboard' %}active{% endif %}">
+                        <i class="ph ph-scroll"></i>
+                        <span>Evidence Ledger</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ url_for('court_mod_requests') }}"
+                        class="nav-link {% if request.endpoint == 'court_mod_requests' %}active{% endif %}">
+                        <i class="ph ph-gavel"></i>
+                        <span>Mod Requests</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ url_for('invite_user') }}"
+                        class="nav-link {% if request.endpoint == 'invite_user' %}active{% endif %}">
+                        <i class="ph ph-user-plus"></i>
+                        <span>Invite Users</span>
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+
+            <div class="user-profile">
+                <div class="user-avatar">
+                    <i class="ph ph-user"></i>
+                </div>
+                <div class="user-info">
+                    <div style="font-weight: 600;">{{ session.get('username') }}</div>
+                    <div class="user-role">{{ session.get('role') }}</div>
+                </div>
+                <a href="{{ url_for('logout') }}" style="margin-left: auto; color: var(--text-secondary);">
+                    <i class="ph ph-sign-out"></i>
+                </a>
+            </div>
+        </aside>
+        {% endif %}
+
+        <!-- Main Content -->
+        <main
+            class="main-content 
+        {% if not session.get('username') or request.endpoint in ['login', 'otp_verify', 'register'] %}auth-layout{% endif %}">
+            <div style="width: 100%;">
+                {% if session.get('username') and request.endpoint not in ['login', 'otp_verify', 'register'] %}
+                <header>
+                    <h1>{% block header_title %}Dashboard{% endblock %}</h1>
+                    <div class="subtitle">{% block header_subtitle %}Overview and Management{% endblock %}</div>
+                </header>
+                {% endif %}
+
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                <div class="flash-messages">
+                    {% for category, msg in messages %}
+                    <div class="alert alert-{{ category }}">
+                        <i class="ph {% if category=='info' %}ph-info{% else %}ph-warning-circle{% endif %}"></i>
+                        <span>{{ msg }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                {% endwith %}
+
+                <!-- Page Content -->
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+
+</html>

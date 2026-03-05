@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}2FA Verification{% endblock %}
+
+{% block content %}
+<div class="login-container">
+    <div class="card login-card">
+        <div class="login-header">
+            <div class="brand-icon login-logo" style="background: var(--warning); color: #000;">
+                <i class="ph ph-shield-warning"></i>
+            </div>
+            <h2>Two-Factor Auth</h2>
+            <p class="subtitle">Enter the 6-digit code sent to your email</p>
+        </div>
+
+        <form method="post">
+            <div class="form-group">
+                <label for="otp" style="text-align: center; display: block;">Verification Code</label>
+                <input type="text" id="otp" name="otp" placeholder="e.g., 654321" required
+                    style="font-size: 1.5rem; text-align: center; letter-spacing: 0.2rem; margin-top: 0.5rem;"
+                    maxlength="6" autocomplete="off">
+            </div>
+
+            <button type="submit"
+                style="width: 100%; margin-top: 1rem; background: var(--warning); color: #000; font-weight: 700;">
+                <i class="ph ph-lock-key" style="margin-right: 0.5rem;"></i> Verify Identity
+            </button>
+        </form>
+
+        <div style="text-align: center; margin-top: 1.5rem;">
+            <p class="text-xs" style="color: var(--text-secondary);">
+                Code expires in 5 minutes.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

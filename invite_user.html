@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}User Management{% endblock %}
+{% block header_title %}User Management{% endblock %}
+{% block header_subtitle %}Invite new Investigators and Supervisors securely{% endblock %}
+
+{% block content %}
+<div class="dashboard-grid">
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">
+                <i class="ph ph-envelope-simple" style="margin-right: 0.5rem; color: var(--accent-blue);"></i>
+                Generate Invitation
+            </div>
+        </div>
+
+        <form method="post" style="display: flex; flex-direction: column; gap: 1rem;">
+            <div>
+                <label for="email"
+                    style="display: block; margin-bottom: 0.5rem; color: var(--text-secondary); font-size: 0.9rem;">Email
+                    Address</label>
+                <input type="email" name="email" id="email" required placeholder="User's official email"
+                    style="width: 100%; padding: 0.75rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: var(--text-primary);">
+            </div>
+
+            <div>
+                <label for="role"
+                    style="display: block; margin-bottom: 0.5rem; color: var(--text-secondary); font-size: 0.9rem;">Assign
+                    Role</label>
+                <select name="role" id="role" required
+                    style="width: 100%; padding: 0.75rem; background: rgba(30,30,40,1); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: var(--text-primary);">
+                    <option value="Investigator">Investigator</option>
+                    <option value="Supervisor">Supervisor</option>
+                </select>
+            </div>
+
+            <button type="submit"
+                style="margin-top: 0.5rem; background: var(--accent-blue); padding: 0.75rem; border-radius: 8px; font-weight: 600;">
+                <i class="ph ph-paper-plane-right" style="margin-right: 0.5rem;"></i> Send Invitation
+            </button>
+        </form>
+
+        <div style="margin-top: 2rem;">
+            <a href="{{ url_for('court_dashboard') }}"
+                style="color: var(--text-secondary); text-decoration: none; font-size: 0.9rem;">
+                &larr; Back to Judicial Dashboard
+            </a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">
+                <i class="ph ph-list-numbers" style="margin-right: 0.5rem; color: var(--warning);"></i>
+                Active Invitations
+            </div>
+        </div>
+
+        <div class="table-container" style="overflow-x: auto;">
+            <table style="width: 100%;">
+                <thead>
+                    <tr>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Expires</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for inv in invitations %}
+                    <tr>
+                        <td>{{ inv.email }}</td>
+                        <td>
+                            <span class="badge"
+                                style="background: rgba(255,255,255,0.05); color: var(--text-secondary);">
+                                {{ inv.role }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if inv.is_used %}
+                            <span class="badge"
+                                style="background: rgba(255,255,255,0.1); color: var(--text-secondary);">Used</span>
+                            {% elif inv.expires_at < config.get('NOW', inv.expires_at) %} <span class="badge"
+                                style="background: rgba(255,59,59,0.15); color: #ff3b3b;">Expired</span>
+                                {% else %}
+                                <span class="badge"
+                                    style="background: rgba(0,200,83,0.15); color: #00c853;">Pending</span>
+                                {% endif %}
+                        </td>
+                        <td style="font-size: 0.85rem; color: var(--text-secondary);">
+                            {{ inv.expires_at.strftime('%Y-%m-%d %H:%M') }}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" style="text-align: center; color: var(--text-secondary); padding: 1.5rem;">
+                            No invitations sent yet.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
