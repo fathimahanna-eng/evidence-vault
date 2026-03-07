@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block header_title %}{{ title }}{% endblock %}
+{% block header_subtitle %}Supervisor Modification Request Review{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <div class="card-title">
+            <i class="ph ph-list-checks" style="margin-right: 0.5rem; color: var(--accent-blue);"></i>
+            {{ title }}
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+            <a href="{{ url_for('supervisor_requests_pending') }}" style="font-size: 0.82rem; padding: 0.3rem 0.7rem; border-radius: 5px; text-decoration: none;
+                      background: {% if 'Pending' in title %}var(--accent-blue){% else %}rgba(255,255,255,0.07){% endif %};
+                      color: {% if 'Pending' in title %}white{% else %}var(--text-secondary){% endif %};">Pending</a>
+            <a href="{{ url_for('supervisor_requests_approved') }}" style="font-size: 0.82rem; padding: 0.3rem 0.7rem; border-radius: 5px; text-decoration: none;
+                      background: {% if 'Approved' in title %}var(--accent-blue){% else %}rgba(255,255,255,0.07){% endif %};
+                      color: {% if 'Approved' in title %}white{% else %}var(--text-secondary){% endif %};">Approved</a>
+            <a href="{{ url_for('supervisor_requests_rejected') }}" style="font-size: 0.82rem; padding: 0.3rem 0.7rem; border-radius: 5px; text-decoration: none;
+                      background: {% if 'Rejected' in title %}rgba(255,59,59,0.7){% else %}rgba(255,255,255,0.07){% endif %};
+                      color: {% if 'Rejected' in title %}white{% else %}var(--text-secondary){% endif %};">Rejected</a>
+            <a href="{{ url_for('supervisor_requests_all') }}" style="font-size: 0.82rem; padding: 0.3rem 0.7rem; border-radius: 5px; text-decoration: none;
+                      background: {% if 'All' in title %}var(--accent-blue){% else %}rgba(255,255,255,0.07){% endif %};
+                      color: {% if 'All' in title %}white{% else %}var(--text-secondary){% endif %};">All</a>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Case ID</th>
+                    <th>Filename</th>
+                    <th>Investigator</th>
+                    <th>Reason</th>
+                    <th>Description</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for req in reqs %}
+                <tr>
+                    <td>
+                        <span class="badge" style="background: rgba(59,130,246,0.12);
+                                     color: var(--accent-blue); font-family: monospace;">
+                            {{ req.case_id }}
+                        </span>
+                    </td>
+                    <td style="font-weight: 500;">{{ req.filename }}</td>
+                    <td>{{ req.investigator_name }}</td>
+                    <td style="font-size: 0.88rem; color: var(--text-secondary);">{{ req.reason }}</td>
+                    <td style="font-size: 0.85rem; color: var(--text-secondary); max-width: 200px;">
+                        <span title="{{ req.description }}">{{ req.description[:60] }}{% if req.description|length > 60
+                            %}…{% endif %}</span>
+                    </td>
+                    <td>
+                        {% if req.supervisor_status == 'Approved' %}
+                        <span class="badge" style="background: rgba(0,200,83,0.15); color: #00c853;">✓ Approved</span>
+                        {% elif req.supervisor_status == 'Rejected' %}
+                        <span class="badge" style="background: rgba(255,59,59,0.15); color: #ff3b3b;">✗ Rejected</span>
+                        {% else %}
+                        <span class="badge" style="background: rgba(255,200,0,0.12); color: #ffc800;">⏳ Pending</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if req.supervisor_status == 'Pending' %}
+                        <form method="post" action="{{ url_for('review_mod_request_supervisor', req_id=req.id) }}"
+                            style="display: flex; flex-direction: column; gap: 0.5rem; min-width: 200px;">
+                            <textarea name="report" placeholder="Write your report / notes..." rows="2" style="width: 100%; padding: 0.4rem 0.6rem;
+                                             background: rgba(255,255,255,0.05);
+                                             border: 1px solid rgba(255,255,255,0.1);
+                                             border-radius: 6px; color: var(--text-primary);
+                                             font-size: 0.82rem; resize: vertical;
+                                             box-sizing: border-box;"></textarea>
+                            <div style="display: flex; gap: 0.4rem;">
+                                <button type="submit" name="action" value="Approve"
+                                    style="flex: 1; padding: 0.4rem; font-size: 0.82rem;
+                                               background: rgba(0,200,83,0.2); color: #00c853;
+                                               border: 1px solid rgba(0,200,83,0.3); border-radius: 5px; cursor: pointer;">
+                                    ✓ Approve
+                                </button>
+                                <button type="submit" name="action" value="Reject"
+                                    style="flex: 1; padding: 0.4rem; font-size: 0.82rem;
+                                               background: rgba(255,59,59,0.15); color: #ff3b3b;
+                                               border: 1px solid rgba(255,59,59,0.3); border-radius: 5px; cursor: pointer;">
+                                    ✗ Reject
+                                </button>
+                            </div>
+                        </form>
+                        {% else %}
+                        <div style="font-size: 0.85rem; color: var(--text-secondary);">
+                            {% if req.supervisor_report %}
+                            <span title="{{ req.supervisor_report }}">{{ req.supervisor_report[:50] }}…</span>
+                            {% else %}
+                            —
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" style="text-align: center; padding: 3rem; color: var(--text-secondary);">
+                        <i class="ph ph-list-dashes"
+                            style="font-size: 2rem; display: block; margin-bottom: 0.5rem;"></i>
+                        No requests found.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

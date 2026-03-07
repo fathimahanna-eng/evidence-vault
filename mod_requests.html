@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Modification Requests{% endblock %}
+{% block header_title %}Modification Requests{% endblock %}
+{% block header_subtitle %}Review and approve evidence modification requests from Investigators{% endblock %}
+
+{% block content %}
+<div style="display: flex; flex-direction: column; gap: 1.5rem;">
+
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">
+                <i class="ph ph-pencil-simple" style="margin-right: 0.5rem; color: var(--warning);"></i>
+                Pending Modification Requests
+            </div>
+            <div style="font-size: 0.85rem; color: var(--text-secondary);">
+                {{ requests|length }} pending
+            </div>
+        </div>
+
+        {% if requests %}
+        <div style="display: flex; flex-direction: column; gap: 1.5rem; margin-top: 0.5rem;">
+            {% for req in requests %}
+            <div
+                style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 1.5rem;">
+
+                <!-- Evidence Info -->
+                <div
+                    style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin-bottom: 1rem; font-size: 0.9rem;">
+                    <div>
+                        <div style="color: var(--text-secondary); margin-bottom: 0.2rem;">Case ID</div>
+                        <span class="badge"
+                            style="background: rgba(59,130,246,0.12); color: var(--accent-blue); font-family: monospace;">
+                            {{ req.evidence.case_id }}
+                        </span>
+                    </div>
+                    <div>
+                        <div style="color: var(--text-secondary); margin-bottom: 0.2rem;">File</div>
+                        <div style="font-weight: 600;">{{ req.evidence.filename }}</div>
+                    </div>
+                    <div>
+                        <div style="color: var(--text-secondary); margin-bottom: 0.2rem;">Requested By</div>
+                        <div>{{ req.requested_by }}</div>
+                    </div>
+                    <div>
+                        <div style="color: var(--text-secondary); margin-bottom: 0.2rem;">Submitted</div>
+                        <div style="font-family: monospace; font-size: 0.85rem;">{{ req.created_at.strftime('%Y-%m-%d
+                            %H:%M') }}</div>
+                    </div>
+                </div>
+
+                <!-- Report -->
+                <div style="margin-bottom: 1rem;">
+                    <div
+                        style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 600; margin-bottom: 0.4rem;">
+                        REASON: {{ req.reason }}
+                    </div>
+                    <div
+                        style="background: rgba(0,0,0,0.2); border-radius: 8px; padding: 1rem; font-size: 0.9rem; line-height: 1.6; color: var(--text-primary);">
+                        {{ req.description }}
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <form method="post" style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-end;">
+                    <input type="hidden" name="req_id" value="{{ req.id }}">
+                    <div style="flex: 1; min-width: 200px;">
+                        <label
+                            style="display: block; margin-bottom: 0.4rem; font-size: 0.85rem; color: var(--text-secondary); font-weight: 600;">
+                            SUPERVISOR COMMENT (optional)
+                        </label>
+                        <textarea name="comment" rows="2" placeholder="Add a comment..."
+                            style="width: 100%; padding: 0.6rem 1rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; color: var(--text-primary); font-size: 0.9rem; resize: vertical; box-sizing: border-box;"></textarea>
+                    </div>
+                    <div style="display: flex; gap: 0.75rem;">
+                        <button type="submit" name="action" value="approve"
+                            style="background: rgba(0,200,83,0.15); color: #00c853; border: 1px solid rgba(0,200,83,0.3); padding: 0.6rem 1.4rem; border-radius: 8px; font-weight: 600; cursor: pointer;">
+                            <i class="ph ph-check" style="margin-right: 0.4rem;"></i>Approve → Court
+                        </button>
+                        <button type="submit" name="action" value="reject"
+                            style="background: rgba(255,59,59,0.12); color: #ff3b3b; border: 1px solid rgba(255,59,59,0.3); padding: 0.6rem 1.4rem; border-radius: 8px; font-weight: 600; cursor: pointer;">
+                            <i class="ph ph-x" style="margin-right: 0.4rem;"></i>Reject
+                        </button>
+                    </div>
+                </form>
+
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div style="padding: 3rem; text-align: center; color: var(--text-secondary);">
+            <i class="ph ph-check-circle"
+                style="font-size: 2.5rem; display: block; margin-bottom: 0.75rem; color: #00c853;"></i>
+            No pending modification requests.
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

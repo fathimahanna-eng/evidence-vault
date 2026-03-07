@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}Request Modification{% endblock %}
+{% block header_title %}Request Modification{% endblock %}
+{% block header_subtitle %}Submit a formal request to modify evidence{% endblock %}
+
+{% block content %}
+<div style="max-width: 700px;">
+
+    <!-- Evidence Info -->
+    <div class="card" style="margin-bottom: 1.5rem;">
+        <div class="card-header">
+            <div class="card-title">
+                <i class="ph ph-file-lock" style="margin-right: 0.5rem; color: var(--accent-blue);"></i>
+                Evidence Details
+            </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; font-size: 0.9rem;">
+            <div>
+                <div style="color: var(--text-secondary); margin-bottom: 0.25rem;">Case ID</div>
+                <div style="font-family: monospace; font-weight: 600; color: var(--accent-blue);">{{ evidence.case_id }}
+                </div>
+            </div>
+            <div>
+                <div style="color: var(--text-secondary); margin-bottom: 0.25rem;">Filename</div>
+                <div style="font-weight: 600;">{{ evidence.filename }}</div>
+            </div>
+            <div>
+                <div style="color: var(--text-secondary); margin-bottom: 0.25rem;">Uploaded By</div>
+                <div>{{ evidence.uploaded_by }}</div>
+            </div>
+            <div>
+                <div style="color: var(--text-secondary); margin-bottom: 0.25rem;">Version</div>
+                <div>v{{ evidence.version_number }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Request Form -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">
+                <i class="ph ph-pencil-simple" style="margin-right: 0.5rem; color: var(--warning);"></i>
+                Modification Request Form
+            </div>
+        </div>
+
+        <form method="post">
+
+            <div style="margin-bottom: 1.25rem;">
+                <label style="display: block; margin-bottom: 0.5rem;
+                              font-weight: 600; font-size: 0.9rem;
+                              color: var(--text-secondary); letter-spacing: 0.05em;">
+                    INVESTIGATOR
+                </label>
+                <input type="text" value="{{ user.username }}" disabled style="width: 100%; padding: 0.65rem 1rem;
+                              background: rgba(255,255,255,0.03);
+                              border: 1px solid rgba(255,255,255,0.08);
+                              border-radius: 8px; color: var(--text-secondary);
+                              font-size: 0.95rem; box-sizing: border-box;">
+            </div>
+
+            <div style="margin-bottom: 1.25rem;">
+                <label for="reason" style="display: block; margin-bottom: 0.5rem;
+                              font-weight: 600; font-size: 0.9rem;
+                              color: var(--text-secondary); letter-spacing: 0.05em;">
+                    REASON FOR MODIFICATION <span style="color: #ff3b3b;">*</span>
+                </label>
+                <select name="reason" id="reason" required style="width: 100%; padding: 0.65rem 1rem;
+                               background: rgba(255,255,255,0.05);
+                               border: 1px solid rgba(255,255,255,0.12);
+                               border-radius: 8px; color: var(--text-primary);
+                               font-size: 0.95rem; outline: none; box-sizing: border-box;">
+                    <option value="" disabled selected>-- Select a reason --</option>
+                    <option value="Correction of Errors">Correction of Errors</option>
+                    <option value="Additional Information">Additional Information</option>
+                    <option value="Quality Improvement">Quality Improvement</option>
+                    <option value="Legal Requirement">Legal Requirement</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+            <div style="margin-bottom: 1.5rem;">
+                <label for="description" style="display: block; margin-bottom: 0.5rem;
+                              font-weight: 600; font-size: 0.9rem;
+                              color: var(--text-secondary); letter-spacing: 0.05em;">
+                    DETAILED DESCRIPTION <span style="color: #ff3b3b;">*</span>
+                </label>
+                <textarea name="description" id="description" required rows="5"
+                    placeholder="Explain in detail why this evidence needs to be modified..." style="width: 100%; padding: 0.65rem 1rem;
+                                 background: rgba(255,255,255,0.05);
+                                 border: 1px solid rgba(255,255,255,0.12);
+                                 border-radius: 8px; color: var(--text-primary);
+                                 font-size: 0.95rem; outline: none;
+                                 box-sizing: border-box; resize: vertical;"></textarea>
+            </div>
+
+            <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                <a href="{{ url_for('investigator_evidence') }}" style="display: inline-flex; align-items: center; gap: 0.4rem;
+                          background: rgba(255,255,255,0.08); color: var(--text-primary);
+                          padding: 0.6rem 1.2rem; border-radius: 8px; text-decoration: none; font-weight: 600;">
+                    <i class="ph ph-arrow-left"></i> Cancel
+                </a>
+                <button type="submit" style="background: var(--warning);">
+                    <i class="ph ph-paper-plane-right" style="margin-right: 0.5rem;"></i>
+                    Submit Request
+                </button>
+            </div>
+        </form>
+    </div>
+
+</div>
+{% endblock %}

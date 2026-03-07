@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}My Evidence{% endblock %}
+{% block header_title %}My Evidence{% endblock %}
+{% block header_subtitle %}Manage your uploaded evidence files and request modifications{% endblock %}
+
+{% block content %}
+<div style="display: flex; flex-direction: column; gap: 1.5rem;">
+
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">
+                <i class="ph ph-files" style="margin-right: 0.5rem; color: var(--accent-blue);"></i>
+                Uploaded Evidence
+            </div>
+            <a href="{{ url_for('investigator_upload') }}"
+                style="background: var(--accent-blue); color: white; padding: 0.4rem 0.9rem; border-radius: 6px; text-decoration: none; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.4rem;">
+                <i class="ph ph-upload-simple"></i> Upload Evidence
+            </a>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Case ID</th>
+                        <th>Filename</th>
+                        <th>Version</th>
+                        <th>Timestamp</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for file in user_files %}
+                    <tr>
+                        <td>
+                            <span class="badge"
+                                style="background: rgba(59,130,246,0.12); color: var(--accent-blue); font-family: monospace;">
+                                <i class="ph ph-folder" style="margin-right: 0.25rem;"></i>{{ file.case_id }}
+                            </span>
+                        </td>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 0.5rem; font-weight: 500;">
+                                <i class="ph ph-{% if file.is_edited %}pencil-simple{% else %}file{% endif %}"
+                                    style="font-size: 1.2rem; color: {% if file.is_edited %}var(--warning){% else %}var(--text-secondary){% endif %};"></i>
+                                {{ file.filename }}
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge"
+                                style="background: rgba(255,255,255,0.06); color: var(--text-secondary);">
+                                v{{ file.version_number }}{% if file.is_edited %} (edited){% endif %}
+                            </span>
+                        </td>
+                        <td style="font-family: monospace; font-size: 0.85rem; color: var(--text-secondary);">
+                            {{ file.timestamp }}
+                        </td>
+                        <td>
+                            {% if file.id in pending_ids %}
+                            <span class="badge" style="background: rgba(255,200,0,0.1); color: #ffc800;">
+                                <i class="ph ph-clock"></i> Mod Pending
+                            </span>
+                            {% else %}
+                            <span class="badge" style="background: rgba(0,200,83,0.15); color: #00c853;">
+                                ✓ Uploaded
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div style="display: flex; gap: 0.5rem;">
+                                <a href="{{ url_for('view_file', filepath=file.case_id + '/' + file.filename) }}"
+                                    target="_blank"
+                                    style="color: var(--accent-blue); text-decoration: none; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.3rem; background: rgba(59,130,246,0.1); padding: 0.3rem 0.75rem; border-radius: 6px;">
+                                    <i class="ph ph-eye"></i> View
+                                </a>
+                                {% if file.id not in pending_ids %}
+                                <a href="{{ url_for('investigator_request_mod', evidence_id=file.id) }}"
+                                    style="color: var(--warning); text-decoration: none; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.3rem; background: rgba(255,160,0,0.1); padding: 0.3rem 0.75rem; border-radius: 6px;">
+                                    <i class="ph ph-pencil-simple"></i> Request Mod
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 3rem; color: var(--text-secondary);">
+                            <i class="ph ph-folder-dashed"
+                                style="font-size: 2rem; display: block; margin-bottom: 0.5rem;"></i>
+                            No evidence uploaded yet.
+                            <a href="{{ url_for('investigator_upload') }}"
+                                style="color: var(--accent-blue); margin-left: 0.5rem;">Upload now →</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

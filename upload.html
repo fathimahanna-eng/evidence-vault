@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Evidence{% endblock %}
+{% block header_title %}Upload Evidence{% endblock %}
+{% block header_subtitle %}Submit New or Edited Evidence to the Blockchain{% endblock %}
+
+{% block content %}
+<div style="display: flex; flex-direction: column; gap: 1.5rem;">
+
+    <!-- Upload Original Evidence -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">
+                <i class="ph ph-upload-simple" style="margin-right: 0.5rem; color: var(--accent-blue);"></i>
+                Upload Original Evidence
+            </div>
+        </div>
+
+        <form method="post" enctype="multipart/form-data">
+            <input type="hidden" name="upload_type" value="original">
+
+            <div style="margin-bottom: 1.25rem;">
+                <label for="case_id" style="display: block; margin-bottom: 0.5rem;
+                              font-weight: 600; font-size: 0.9rem;
+                              color: var(--text-secondary); letter-spacing: 0.05em;">
+                    <i class="ph ph-folder-open" style="margin-right: 0.4rem; color: var(--accent-blue);"></i>
+                    CASE ID <span style="color: #ff3b3b;">*</span>
+                </label>
+                <input type="text" name="case_id" id="case_id" required placeholder="e.g. CASE-2024-001" style="width: 100%; padding: 0.65rem 1rem;
+                              background: rgba(255,255,255,0.05);
+                              border: 1px solid rgba(255,255,255,0.12);
+                              border-radius: 8px; color: var(--text-primary);
+                              font-size: 0.95rem; outline: none;
+                              box-sizing: border-box;">
+            </div>
+
+            <div class="file-upload-wrapper">
+                <i class="ph ph-file-cloud"
+                    style="font-size: 3rem; color: var(--text-secondary); margin-bottom: 1rem;"></i>
+                <p style="margin-bottom: 1rem;">Drag and drop files here or click to select</p>
+                <input type="file" name="file" id="file_original" required style="display: none;"
+                    onchange="document.getElementById('file-name-original').textContent = this.files[0].name">
+                <button type="button" class="secondary" onclick="document.getElementById('file_original').click()">
+                    Select File
+                </button>
+                <div id="file-name-original" style="margin-top: 1rem; font-weight: 500; color: var(--accent-blue);">
+                </div>
+            </div>
+
+            <div style="margin-top: 1.5rem; text-align: right;">
+                <button type="submit">
+                    <i class="ph ph-paper-plane-right" style="margin-right: 0.5rem;"></i>
+                    Submit to Blockchain
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Upload Edited Evidence (only if approved requests exist) -->
+    {% if approved_evidences %}
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">
+                <i class="ph ph-pencil-simple" style="margin-right: 0.5rem; color: var(--warning);"></i>
+                Upload Approved Edit
+            </div>
+            <div style="font-size: 0.85rem; color: var(--text-secondary);">
+                Only allowed for court-approved modification requests
+            </div>
+        </div>
+
+        <form method="post" enctype="multipart/form-data">
+            <input type="hidden" name="upload_type" value="edited">
+
+            <div style="margin-bottom: 1.25rem;">
+                <label for="evidence_id" style="display: block; margin-bottom: 0.5rem;
+                              font-weight: 600; font-size: 0.9rem;
+                              color: var(--text-secondary); letter-spacing: 0.05em;">
+                    <i class="ph ph-file-lock" style="margin-right: 0.4rem; color: var(--warning);"></i>
+                    SELECT EVIDENCE TO REPLACE <span style="color: #ff3b3b;">*</span>
+                </label>
+                <select name="evidence_id" id="evidence_id" required style="width: 100%; padding: 0.65rem 1rem;
+                               background: rgba(255,255,255,0.05);
+                               border: 1px solid rgba(255,255,255,0.12);
+                               border-radius: 8px; color: var(--text-primary);
+                               font-size: 0.95rem; outline: none;
+                               box-sizing: border-box;">
+                    <option value="" disabled selected>-- Select an approved evidence --</option>
+                    {% for ev in approved_evidences %}
+                    <option value="{{ ev.id }}">
+                        [{{ ev.case_id }}] {{ ev.filename }} (v{{ ev.version_number }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="file-upload-wrapper">
+                <i class="ph ph-file-cloud"
+                    style="font-size: 3rem; color: var(--text-secondary); margin-bottom: 1rem;"></i>
+                <p style="margin-bottom: 1rem;">Select the edited file to replace the original</p>
+                <input type="file" name="file" id="file_edited" required style="display: none;"
+                    onchange="document.getElementById('file-name-edited').textContent = this.files[0].name">
+                <button type="button" class="secondary" onclick="document.getElementById('file_edited').click()">
+                    Select Edited File
+                </button>
+                <div id="file-name-edited" style="margin-top: 1rem; font-weight: 500; color: var(--warning);"></div>
+            </div>
+
+            <div style="margin-top: 1.5rem; text-align: right;">
+                <button type="submit" style="background: var(--warning);">
+                    <i class="ph ph-pencil-simple" style="margin-right: 0.5rem;"></i>
+                    Upload Edited Version
+                </button>
+            </div>
+        </form>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

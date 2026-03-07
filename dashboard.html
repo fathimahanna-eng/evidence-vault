@@ -1,0 +1,245 @@
+{% extends "base.html" %}
+
+{% block title %}Supervisor Dashboard{% endblock %}
+{% block header_title %}Supervisor Dashboard{% endblock %}
+{% block header_subtitle %}Evidence Verification & Integrity Check{% endblock %}
+
+{% block content %}
+<div class="dashboard-grid" style="display: flex; flex-direction: column; gap: 1.5rem;">
+
+    <!-- ===== CASE ID SEARCH ===== -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">
+                <i class="ph ph-magnifying-glass" style="margin-right: 0.5rem; color: var(--accent-blue);"></i>
+                Search Evidence by Case ID
+            </div>
+        </div>
+
+        <form method="post" action="{{ url_for('search_case') }}"
+            style="display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap;">
+            <div style="flex: 1; min-width: 200px;">
+                <label for="search_case_id" style="display: block; margin-bottom: 0.5rem; font-size: 0.85rem;
+                              color: var(--text-secondary); font-weight: 600; letter-spacing: 0.05em;">
+                    CASE ID
+                </label>
+                <input type="text" name="case_id" id="search_case_id" value="{{ search_query or '' }}"
+                    placeholder="e.g. CASE-2024-001" style="width: 100%; padding: 0.65rem 1rem;
+                              background: rgba(255,255,255,0.05);
+                              border: 1px solid rgba(255,255,255,0.12);
+                              border-radius: 8px; color: var(--text-primary);
+                              font-size: 0.95rem; outline: none; box-sizing: border-box;">
+            </div>
+            <button type="submit" style="white-space: nowrap;">
+                <i class="ph ph-magnifying-glass" style="margin-right: 0.4rem;"></i>
+                Search Case
+            </button>
+        </form>
+
+        <!-- Search Results -->
+        {% if searched %}
+        <div style="margin-top: 1.5rem;">
+            {% if search_results %}
+            <div style="margin-bottom: 0.75rem; font-size: 0.9rem; color: var(--text-secondary);">
+                <i class="ph ph-folder-open" style="color: var(--accent-blue); margin-right: 0.3rem;"></i>
+                {{ search_results|length }} file(s) found for Case ID:
+                <span style="color: var(--accent-blue); font-family: monospace; font-weight: 600;">
+                    {{ search_query }}
+                </span>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Case ID</th>
+                            <th>Filename</th>
+                            <th>Uploaded By</th>
+                            <th>Timestamp</th>
+                            <th>Hash (SHA-256)</th>
+                            <th>Integrity</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in search_results %}
+                        <tr>
+                            <td>
+                                <span class="badge" style="background: rgba(59,130,246,0.12);
+                                      color: var(--accent-blue); font-family: monospace;">
+                                    <i class="ph ph-folder" style="margin-right: 0.25rem;"></i>
+                                    {{ r.case_id }}
+                                </span>
+                            </td>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <i class="ph ph-file-lock"
+                                        style="font-size: 1.25rem; color: var(--text-secondary);"></i>
+                                    <span style="font-weight: 500;">{{ r.filename }}</span>
+                                </div>
+                            </td>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <div class="user-avatar" style="width: 24px; height: 24px; font-size: 0.75rem;">
+                                        {{ r.uploaded_by[0]|upper }}
+                                    </div>
+                                    {{ r.uploaded_by }}
+                                </div>
+                            </td>
+                            <td style="font-family: monospace; font-size: 0.85rem; color: var(--text-secondary);">
+                                {{ r.timestamp }}
+                            </td>
+                            <td style="font-family: monospace; font-size: 0.8rem;" title="{{ r.file_hash }}">
+                                {{ r.file_hash[:16] }}…
+                            </td>
+                            <td>
+                                {% if not r.is_tampered %}
+                                <span class="badge" style="background: rgba(0,200,83,0.15); color: #00c853;">
+                                    <i class="ph ph-check-circle"></i> Verified
+                                </span>
+                                {% else %}
+                                <span class="badge" style="background: rgba(255,59,59,0.15); color: #ff3b3b;">
+                                    <i class="ph ph-warning-circle"></i> Tampered
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{{ url_for('view_file', filepath=r.case_id + '/' + r.filename) }}"
+                                    target="_blank"
+                                    style="color: var(--accent-blue); text-decoration: none; margin-right: 0.75rem;">
+                                    <i class="ph ph-eye"></i> View
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div style="padding: 1.5rem; text-align: center; color: var(--text-secondary);
+                        background: rgba(255,255,255,0.03); border-radius: 8px;
+                        border: 1px dashed rgba(255,255,255,0.1);">
+                <i class="ph ph-folder-dashed" style="font-size: 2rem; display: block; margin-bottom: 0.5rem;"></i>
+                No evidence found for Case ID: <strong style="color: var(--accent-blue);">{{ search_query }}</strong>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+
+    <!-- ===== VERIFICATION REGISTRY ===== -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">
+                <i class="ph ph-shield-check" style="margin-right: 0.5rem; color: var(--accent-blue);"></i>
+                Verification Registry
+            </div>
+            <div class="text-sm text-secondary">
+                Blockchain synced
+                <span style="display: inline-block; width: 8px; height: 8px;
+                         background: #10b981; border-radius: 50%; margin-left: 0.25rem;">
+                </span>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Case ID</th>
+                        <th>Evidence File</th>
+                        <th>Uploaded By</th>
+                        <th>Timestamp</th>
+                        <th>Blockchain Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for evidence in evidences %}
+                    <tr>
+
+                        <!-- Case ID -->
+                        <td>
+                            <span class="badge" style="background: rgba(59,130,246,0.12);
+                                     color: var(--accent-blue); font-family: monospace;">
+                                <i class="ph ph-folder" style="margin-right: 0.25rem;"></i>
+                                {{ evidence.case_id }}
+                            </span>
+                        </td>
+
+                        <!-- File -->
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                <i class="ph ph-file-lock" style="font-size: 1.5rem; color: var(--text-secondary);"></i>
+                                <span style="font-weight: 500;">
+                                    {{ evidence.filename }}
+                                </span>
+                            </div>
+                        </td>
+
+                        <!-- Uploaded By -->
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <div class="user-avatar" style="width: 24px; height: 24px; font-size: 0.75rem;">
+                                    {{ evidence.uploaded_by[0]|upper if evidence.uploaded_by }}
+                                </div>
+                                {{ evidence.uploaded_by }}
+                            </div>
+                        </td>
+
+                        <!-- Timestamp -->
+                        <td style="font-family: monospace; font-size: 0.82rem; color: var(--text-secondary);">
+                            {{ evidence.timestamp if evidence.timestamp else '—' }}
+                        </td>
+
+                        <!-- Blockchain Status -->
+                        <td>
+                            {% if evidence.is_valid %}
+                            <span class="badge" style="background: rgba(0, 200, 83, 0.15);
+                                     color: #00c853;">
+                                <i class="ph ph-check-circle"></i>
+                                Verified Integrity
+                            </span>
+                            {% else %}
+                            <span class="badge" style="background: rgba(255, 59, 59, 0.15);
+                                     color: #ff3b3b;">
+                                <i class="ph ph-warning-circle"></i>
+                                Tampered / Invalid
+                            </span>
+                            {% endif %}
+                        </td>
+
+                        <!-- Actions -->
+                        <td>
+                            <div style="display: flex; gap: 0.75rem;">
+
+                                <!-- View Only -->
+                                <a href="{{ url_for('view_file', filepath=evidence.case_id + '/' + evidence.filename) }}"
+                                    class="btn-icon" title="View Evidence" target="_blank"
+                                    style="color: var(--accent-blue);">
+                                    <i class="ph ph-eye" style="font-size: 1.25rem;"></i>
+                                </a>
+
+                            </div>
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 3rem; color: var(--text-secondary);">
+                            <i class="ph ph-folder-dashed"
+                                style="font-size: 2rem; margin-bottom: 0.5rem; display: block;"></i>
+                            No evidence files found in registry.
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+            </table>
+        </div>
+    </div><!-- /Verification Registry card -->
+
+</div><!-- /dashboard-grid -->
+{% endblock %}
